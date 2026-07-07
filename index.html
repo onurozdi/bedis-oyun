@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+</head>
+<body>
+<title>Bediş'in Kasası 🔐</title>
+<style>
+  :root{
+    --ground:#14201C;
+    --ground2:#1B2B26;
+    --card:#22352F;
+    --card2:#2A403A;
+    --cream:#F3E9D7;
+    --cream-dim:#C9BEA8;
+    --brass:#D9A441;
+    --brass-dark:#8A6420;
+    --mandarin:#E8823C;
+    --mandarin-deep:#C2601F;
+    --wine:#8E3B4A;
+    --ink:#20150E;
+    --serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+    --sans:-apple-system,'Segoe UI',Roboto,system-ui,sans-serif;
+  }
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(120% 90% at 50% 0%, var(--ground2) 0%, var(--ground) 70%);
+    min-height:100vh;
+    color:var(--cream);
+    font-family:var(--sans);
+    -webkit-tap-highlight-color:transparent;
+  }
+  #app{max-width:440px;margin:0 auto;padding:12px 14px 40px;box-sizing:border-box;}
+
+  /* ---------- top bar: earned digit plates ---------- */
+  #topbar{display:none;align-items:center;justify-content:space-between;margin:4px 0 14px;}
+  #topbar .plates{display:flex;gap:6px;}
+  .plate{
+    width:34px;height:42px;border-radius:6px;
+    background:linear-gradient(160deg,#3a3128,#241d15);
+    border:1.5px solid var(--brass-dark);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-size:22px;color:var(--brass);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .plate.filled{background:linear-gradient(160deg,#6b5426,#4a3a17);border-color:var(--brass);
+    text-shadow:0 0 8px rgba(217,164,65,.6);}
+  #topbar .who{font-family:var(--serif);font-size:15px;color:var(--cream-dim);letter-spacing:.08em;}
+
+  /* ---------- screens ---------- */
+  .screen{display:none;animation:fadein .45s ease;}
+  .screen.active{display:block;}
+  @keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
+  }
+
+  h1{font-family:var(--serif);font-weight:600;font-size:30px;line-height:1.15;margin:6px 0 4px;
+     color:var(--cream);text-wrap:balance;}
+  h2{font-family:var(--serif);font-weight:600;font-size:22px;margin:2px 0 6px;color:var(--cream);text-wrap:balance;}
+  .eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--brass);margin:14px 0 2px;}
+  p.lead{color:var(--cream-dim);font-size:15px;line-height:1.55;margin:6px 0 16px;}
+
+  .btn{
+    display:inline-block;border:none;cursor:pointer;
+    background:linear-gradient(180deg,var(--mandarin),var(--mandarin-deep));
+    color:var(--ink);font-family:var(--sans);font-weight:700;font-size:16px;
+    padding:13px 26px;border-radius:10px;
+    box-shadow:0 3px 0 #93470f, 0 6px 14px rgba(0,0,0,.35);
+    transition:transform .08s ease;
+  }
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #93470f;}
+  .btn.ghost{background:transparent;color:var(--cream-dim);box-shadow:none;border:1px solid #3d554d;font-weight:500;}
+  .btn:focus-visible,.key:focus-visible,.pal:focus-visible{outline:2px solid var(--brass);outline-offset:2px;}
+
+  /* ---------- intro safe graphic ---------- */
+  .safe-hero{display:flex;justify-content:center;margin:22px 0 10px;}
+  .safe-body{
+    width:190px;height:190px;border-radius:20px;position:relative;
+    background:linear-gradient(160deg,#37503F,#233830);
+    border:3px solid var(--brass-dark);
+    box-shadow:0 14px 30px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.1);
+  }
+  .safe-dial{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:92px;height:92px;border-radius:50%;
+    background:
+      repeating-conic-gradient(from 0deg, var(--brass) 0deg 4deg, var(--brass-dark) 4deg 30deg);
+    border:5px solid #5c4415;
+    box-shadow:0 4px 10px rgba(0,0,0,.5), inset 0 0 0 26px #2c2317, inset 0 0 0 30px var(--brass-dark);
+  }
+  .safe-dial::after{
+    content:'';position:absolute;inset:34px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--brass), var(--brass-dark));
+  }
+  .safe-handle{position:absolute;right:14px;top:50%;width:10px;height:56px;margin-top:-28px;
+    border-radius:5px;background:linear-gradient(90deg,var(--brass),var(--brass-dark));}
+  .safe-hinge{position:absolute;left:-3px;width:9px;height:26px;border-radius:4px;background:var(--brass-dark);}
+  .center{text-align:center;}
+
+  /* ---------- stage card ---------- */
+  .stagecard{background:var(--card);border:1px solid #33493f;border-radius:14px;padding:16px;margin-top:10px;
+    box-shadow:0 8px 20px rgba(0,0,0,.3);}
+  .stage-note{font-size:13px;color:var(--cream-dim);line-height:1.5;margin:10px 0 0;}
+
+  /* ---------- sudoku ---------- */
+  #sudgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px auto 0;max-width:330px;}
+  .scell{
+    aspect-ratio:1;border-radius:8px;border:1px solid #3b564b;cursor:pointer;
+    background:var(--card2);color:var(--cream);
+    font-family:var(--serif);font-size:clamp(20px,6.5vw,28px);font-weight:600;
+    display:flex;align-items:center;justify-content:center;user-select:none;
+    transition:background .12s;
+  }
+  .scell.given{background:#1c2b26;color:var(--brass);cursor:default;}
+  .scell.sel{background:#4a6b46;border-color:var(--mandarin);box-shadow:0 0 0 2px var(--mandarin) inset;}
+  .scell.bad{color:#ff8d7a;border-color:#a04a3a;}
+  #sudpal{display:flex;gap:8px;justify-content:center;margin-top:14px;}
+  .pal{
+    width:50px;height:54px;border-radius:10px;border:1.5px solid var(--brass-dark);cursor:pointer;
+    background:linear-gradient(180deg,#3b3020,#2a2216);color:var(--brass);
+    font-family:var(--serif);font-size:24px;font-weight:600;
+  }
+  .pal:active{transform:scale(.94);}
+  .toolrow{display:flex;justify-content:center;gap:10px;margin-top:12px;}
+
+  /* ---------- 2048 ---------- */
+  #g2048wrap{touch-action:none;margin:10px auto 0;max-width:330px;}
+  #g2048{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;
+    background:#1a2a25;border-radius:12px;padding:7px;}
+  .gcell{
+    aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-weight:700;font-size:clamp(22px,8vw,34px);
+    background:#243731;color:transparent;
+  }
+  .gcell.l1{background:#4c6157;color:#eee7d6;}
+  .gcell.l2{background:#6d8a5a;color:#fff;}
+  .gcell.l3{background:#c9a03a;color:#3a2a08;}
+  .gcell.l4{background:#e8823c;color:#3a1c05;}
+  .gcell.l5{background:#b8503f;color:#fff;}
+  .gcell.l6{background:linear-gradient(160deg,#d9a441,#e8823c);color:#3a1c05;box-shadow:0 0 18px rgba(217,164,65,.8);}
+  .gcell.pop{animation:pop .18s ease;}
+  @keyframes pop{0%{transform:scale(.55)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+  #gchain{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:12px;
+    font-family:var(--serif);font-size:18px;color:var(--cream-dim);}
+  #gchain b{color:var(--brass);}
+
+  /* ---------- spot ---------- */
+  #spotsvg{width:100%;height:auto;border-radius:12px;display:block;background:#B08066;}
+  .hit{cursor:pointer;fill:rgba(0,0,0,0);}
+  .founditem{filter:drop-shadow(0 0 5px #ffd97a);}
+  #spotlist{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:center;}
+  .spotchip{
+    display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--cream-dim);
+    background:var(--card2);border:1px solid #3b564b;border-radius:999px;padding:6px 12px;
+  }
+  .spotchip.done{color:var(--brass);border-color:var(--brass-dark);text-decoration:line-through;}
+  @keyframes pulse{0%,100%{opacity:0}50%{opacity:1}}
+  .pulse{animation:pulse 1s ease 3;stroke:#ffd97a;stroke-width:3;fill:none;}
+
+  /* ---------- quiz ---------- */
+  .qopt{
+    display:block;width:100%;box-sizing:border-box;text-align:left;cursor:pointer;
+    background:var(--card2);border:1.5px solid #3b564b;color:var(--cream);
+    border-radius:10px;padding:13px 15px;font-size:15.5px;margin-top:9px;font-family:var(--sans);
+  }
+  .qopt:active{background:#33493f;}
+  .qopt.shake{animation:shake .4s ease;border-color:#a04a3a;}
+  @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  #quizmsg{min-height:22px;font-size:14px;color:var(--mandarin);margin-top:10px;font-style:italic;}
+  .qprogress{font-size:12px;letter-spacing:.15em;color:var(--cream-dim);text-transform:uppercase;}
+
+  /* ---------- digit overlay ---------- */
+  #digitoverlay{
+    position:fixed;inset:0;background:rgba(10,16,14,.9);display:none;z-index:50;
+    align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px;
+  }
+  #digitoverlay.show{display:flex;}
+  .bigplate{
+    width:110px;height:140px;border-radius:14px;margin:18px 0;
+    background:linear-gradient(160deg,#6b5426,#4a3a17);border:2.5px solid var(--brass);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-size:78px;color:var(--brass);
+    text-shadow:0 0 16px rgba(217,164,65,.7);
+    animation:plateIn .55s cubic-bezier(.2,1.4,.4,1);
+    box-shadow:0 10px 30px rgba(0,0,0,.6);
+  }
+  @keyframes plateIn{from{transform:scale(.2) rotate(-14deg);opacity:0}to{transform:none;opacity:1}}
+  #digitoverlay h2{font-size:24px;}
+  #digitoverlay p{color:var(--cream-dim);max-width:300px;line-height:1.5;}
+
+  /* ---------- safe / keypad ---------- */
+  #codeslots{display:flex;gap:10px;justify-content:center;margin:18px 0 6px;}
+  .cslot{
+    width:52px;height:64px;border-radius:10px;background:#181410;
+    border:2px solid var(--brass-dark);display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-size:36px;color:var(--brass);
+    box-shadow:inset 0 3px 8px rgba(0,0,0,.7);
+  }
+  #keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:250px;margin:16px auto 0;}
+  .key{
+    height:56px;border-radius:10px;border:1px solid #3b564b;cursor:pointer;
+    background:var(--card2);color:var(--cream);font-size:22px;font-family:var(--serif);
+  }
+  .key:active{background:#33493f;transform:scale(.96);}
+  #safemsg{min-height:22px;text-align:center;color:var(--mandarin);font-size:14px;font-style:italic;margin-top:12px;}
+  .shakeit{animation:shake .4s ease;}
+  #minireminder{display:flex;gap:6px;justify-content:center;margin-top:8px;}
+
+  /* ---------- finale ---------- */
+  #confetticv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;display:none;}
+  #screen-finale{position:relative;z-index:10;}
+  .letter{
+    background:linear-gradient(175deg,#F7EEDB,#EFE2C8);
+    color:#3a2c1c;border-radius:6px;padding:26px 22px;margin-top:18px;
+    font-family:var(--serif);font-size:16.5px;line-height:1.75;
+    box-shadow:0 14px 34px rgba(0,0,0,.5);
+    border-top:6px solid var(--mandarin);
+  }
+  .letter p{margin:0 0 16px;opacity:0;animation:fadein .8s ease forwards;}
+  .letter p:nth-child(1){animation-delay:.3s}
+  .letter p:nth-child(2){animation-delay:1.1s}
+  .letter p:nth-child(3){animation-delay:1.9s}
+  .letter p:nth-child(4){animation-delay:2.7s}
+  .letter p:nth-child(5){animation-delay:3.5s}
+  .letter p:nth-child(6){animation-delay:4.3s}
+  .letter p:nth-child(7){animation-delay:5.1s}
+  .letter p:nth-child(8){animation-delay:5.9s}
+  .letter .sig{font-style:italic;text-align:right;margin-bottom:0;font-size:18px;}
+  .fin-head{text-align:center;margin-top:8px;}
+  .fin-head .cake{font-size:52px;display:block;margin-bottom:4px;}
+  .fin-head h1{font-size:32px;}
+  .fin-head .age{
+    display:inline-block;margin-top:6px;font-family:var(--serif);font-size:20px;color:var(--ink);
+    background:linear-gradient(180deg,var(--brass),#b8862e);border-radius:999px;padding:4px 18px;font-weight:700;
+  }
+  .foot{margin-top:26px;text-align:center;font-size:12px;color:#5f7268;}
+</style>
+
+<div id="app">
+  <header id="topbar">
+    <span class="who">BEDİŞ'İN KASASI</span>
+    <div class="plates" id="plates"></div>
+  </header>
+
+  <!-- ================= INTRO ================= -->
+  <section class="screen active" id="screen-intro">
+    <div class="safe-hero">
+      <div class="safe-body">
+        <div class="safe-hinge" style="top:22px"></div>
+        <div class="safe-hinge" style="bottom:22px"></div>
+        <div class="safe-dial"></div>
+        <div class="safe-handle"></div>
+      </div>
+    </div>
+    <div class="center">
+      <p class="eyebrow">7 Temmuz · Çok Gizli</p>
+      <h1>Bediş'in Kasası</h1>
+      <p class="lead">Sevgili Dr. Bediş,<br>
+      bu kasa uzun zamandır bugünü bekliyordu. İçinde sana özel bir şey var —
+      ama şifresi <b style="color:var(--brass)">4 rakam</b> ve her rakam bir bulmacanın arkasında saklı.
+      Ameliyathanede herkesi uyutan kadın, bakalım bu kasayı uyandırabilecek mi? 😏</p>
+      <button class="btn" id="btn-start">Kasayı Açmaya Başla 🔐</button>
+      <div style="margin-top:14px">
+        <button class="btn ghost" id="btn-resume" style="display:none">Kaldığın yerden devam et</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STAGE 1: SUDOKU ================= -->
+  <section class="screen" id="screen-sudoku">
+    <p class="eyebrow">Bulmaca 1 / 4</p>
+    <h2>Harf Sudoku</h2>
+    <p class="lead" style="margin-bottom:8px">Her satırda ve her sütunda <b>B · E · D · İ · Ş</b> harflerinin her biri
+    tam bir kez olmalı. Boş kareye dokun, sonra alttan harf seç.</p>
+    <div class="stagecard">
+      <div id="sudgrid"></div>
+      <div id="sudpal"></div>
+      <div class="toolrow">
+        <button class="btn ghost" id="btn-sudhint">💡 İpucu (<span id="hintleft">3</span>)</button>
+        <button class="btn ghost" id="btn-sudclear">Temizle</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STAGE 2: 2048 ================= -->
+  <section class="screen" id="screen-g2048">
+    <p class="eyebrow">Bulmaca 2 / 4</p>
+    <h2>BEDİŞ 2048</h2>
+    <p class="lead" style="margin-bottom:8px">Bu senin oyunun ama taşlar değişti 😉 Kaydırarak aynı harfleri birleştir,
+    zinciri tamamlayıp <b>🎂 pastaya</b> ulaş!</p>
+    <div class="stagecard">
+      <div id="g2048wrap"><div id="g2048"></div></div>
+      <div id="gchain"><b>B</b>→<b>E</b>→<b>D</b>→<b>İ</b>→<b>Ş</b>→<span style="font-size:24px">🎂</span></div>
+      <div class="toolrow"><button class="btn ghost" id="btn-greset">↺ Baştan</button></div>
+    </div>
+  </section>
+
+  <!-- ================= STAGE 3: SPOT ================= -->
+  <section class="screen" id="screen-spot">
+    <p class="eyebrow">Bulmaca 3 / 4</p>
+    <h2>Evimizde Kayıp Eşyalar</h2>
+    <p class="lead" style="margin-bottom:8px">Bu oda sana tanıdık gelebilir 🏠 (Evet, yine dağınık — bu sefer suç bende.)
+    Aşağıdaki 5 eşyayı sahnede bulup dokun.</p>
+    <div class="stagecard" style="padding:10px">
+      <svg id="spotsvg" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Evin oturma odası çizimi">
+        <!-- walls & floor -->
+        <rect x="0" y="0" width="400" height="222" fill="#B08066"/>
+        <rect x="0" y="0" width="172" height="222" fill="#3E6F66"/>
+        <rect x="168" y="0" width="7" height="222" fill="#4B7D73"/>
+        <rect x="0" y="222" width="400" height="78" fill="#7A5540"/>
+        <rect x="0" y="218" width="400" height="6" fill="#5E4130"/>
+
+        <!-- mirror + shelves + bottles (bar wall) -->
+        <rect x="22" y="38" width="128" height="94" rx="5" fill="#cfd9dd" opacity="0.85"/>
+        <line x1="40" y1="120" x2="95" y2="50" stroke="#fff" stroke-width="5" opacity="0.35"/>
+        <line x1="60" y1="124" x2="118" y2="52" stroke="#fff" stroke-width="2.5" opacity="0.3"/>
+        <!-- shelf 1 -->
+        <rect x="20" y="92" width="132" height="6" fill="#5A3A26"/>
+        <rect x="32" y="66" width="9" height="26" fill="#2F4A28"/><rect x="35" y="57" width="3.5" height="10" fill="#2F4A28"/>
+        <rect x="50" y="69" width="9" height="23" fill="#722F37"/><rect x="53" y="60" width="3.5" height="10" fill="#722F37"/>
+        <rect x="70" y="73" width="8" height="19" fill="#C77E2E"/><rect x="72.5" y="66" width="3" height="8" fill="#C77E2E"/>
+        <rect x="88" y="74" width="12" height="18" rx="1.5" fill="#8A5A2B"/>
+        <rect x="110" y="70" width="9" height="22" fill="#4E6E30"/><rect x="113" y="61" width="3.5" height="10" fill="#4E6E30"/>
+        <!-- shelf 2 -->
+        <rect x="20" y="126" width="132" height="6" fill="#5A3A26"/>
+        <rect x="34" y="104" width="9" height="22" fill="#722F37"/><rect x="37" y="96" width="3.5" height="9" fill="#722F37"/>
+        <rect x="56" y="108" width="8" height="18" fill="#C77E2E"/><rect x="58.5" y="101" width="3" height="8" fill="#C77E2E"/>
+        <rect x="76" y="106" width="11" height="20" rx="1.5" fill="#3E3125"/>
+        <rect x="98" y="103" width="9" height="23" fill="#2F4A28"/><rect x="101" y="95" width="3.5" height="9" fill="#2F4A28"/>
+        <rect x="120" y="109" width="8" height="17" fill="#9C7B4F"/>
+
+        <!-- bar counter -->
+        <rect x="14" y="164" width="144" height="56" fill="#5A3A26"/>
+        <rect x="22" y="172" width="58" height="40" rx="3" fill="#4A2F1E"/>
+        <rect x="88" y="172" width="58" height="40" rx="3" fill="#4A2F1E"/>
+        <rect x="8" y="156" width="156" height="11" rx="3" fill="#8A5F3F"/>
+        <!-- glasses on counter -->
+        <path d="M40 145 L46 145 L44.5 152 L41.5 152 Z" fill="#d9e6ea" opacity="0.9"/>
+        <rect x="42.3" y="152" width="1.5" height="4" fill="#d9e6ea"/>
+        <rect x="60" y="143" width="8" height="13" rx="1.5" fill="#e8c86a" opacity="0.85"/>
+        <!-- ITEM: mandarin on counter -->
+        <g id="item-mandalina">
+          <circle cx="134" cy="150" r="6.5" fill="#E8823C"/>
+          <circle cx="132" cy="148" r="1.6" fill="#F3A05E"/>
+          <ellipse cx="138" cy="144.5" rx="3.4" ry="1.7" fill="#4E7A34" transform="rotate(-25 138 144.5)"/>
+          <!-- a couple of peels next to it -->
+          <path d="M118 154 q4 -4 8 0" stroke="#E8823C" stroke-width="2" fill="none"/>
+        </g>
+
+        <!-- window + Polo -->
+        <rect x="283" y="32" width="96" height="76" rx="4" fill="#5A3A26"/>
+        <rect x="289" y="38" width="84" height="64" fill="#F2C77E"/>
+        <circle cx="352" cy="52" r="9" fill="#F7E3A8"/>
+        <!-- polo -->
+        <rect x="296" y="76" width="56" height="15" rx="7" fill="#EDEAE2"/>
+        <path d="M306 78 q8 -10 22 -10 q10 0 14 10 Z" fill="#EDEAE2"/>
+        <path d="M310 77 q6 -7 16 -7 l0 7 Z" fill="#9db6c4"/>
+        <circle cx="308" cy="92" r="5" fill="#333"/><circle cx="308" cy="92" r="2" fill="#999"/>
+        <circle cx="342" cy="92" r="5" fill="#333"/><circle cx="342" cy="92" r="2" fill="#999"/>
+        <circle cx="350" cy="81" r="1.6" fill="#f5d15c"/>
+        <rect x="293" y="97" width="76" height="5" fill="#7FA05F"/>
+        <rect x="330" y="38" width="4" height="59" fill="#5A3A26"/>
+        <!-- Bediş'in çiçek saksıları -->
+        <g>
+          <path d="M291 90 L301 90 L299.5 98 L292.5 98 Z" fill="#C4977B"/>
+          <line x1="296" y1="90" x2="296" y2="82" stroke="#4E7A34" stroke-width="1.6"/>
+          <circle cx="296" cy="80" r="3.4" fill="#D96A8B"/>
+          <circle cx="296" cy="80" r="1.3" fill="#F2C77E"/>
+          <ellipse cx="292.5" cy="86" rx="2.4" ry="1.2" fill="#4E7A34" transform="rotate(-30 292.5 86)"/>
+        </g>
+        <g>
+          <path d="M361 90 L371 90 L369.5 98 L362.5 98 Z" fill="#8E5A3B"/>
+          <line x1="366" y1="90" x2="366" y2="83" stroke="#4E7A34" stroke-width="1.6"/>
+          <circle cx="363.5" cy="82" r="2.4" fill="#C0392B"/>
+          <circle cx="367.5" cy="80.5" r="2.4" fill="#C0392B"/>
+          <circle cx="365.5" cy="84.5" r="2.4" fill="#C0392B"/>
+          <!-- yaprak biti :) -->
+          <circle cx="369.5" cy="86.5" r="1" fill="#7FA05F"/>
+        </g>
+
+        <!-- paint corner -->
+        <ellipse cx="76" cy="278" rx="30" ry="6" fill="#3E6F66" opacity="0.6"/>
+        <rect x="58" y="246" width="26" height="28" rx="2" fill="#D8D2C4"/>
+        <rect x="58" y="254" width="26" height="9" fill="#3E6F66"/>
+        <ellipse cx="71" cy="246" rx="13" ry="3.5" fill="#4B8578"/>
+        <path d="M62 274 q1 6 3 8" stroke="#3E6F66" stroke-width="3" fill="none"/>
+        <rect x="92" y="254" width="19" height="21" rx="2" fill="#C4977B"/>
+        <rect x="92" y="260" width="19" height="7" fill="#8E3B4A"/>
+        <!-- roller tray -->
+        <path d="M118 276 L142 276 L138 266 L122 266 Z" fill="#c9c2b2"/>
+        <!-- ITEM: paint brush leaning on can -->
+        <g id="item-firca" transform="rotate(24 56 250)">
+          <rect x="52" y="216" width="5.5" height="26" rx="2.5" fill="#B5651D"/>
+          <rect x="51" y="242" width="7.5" height="6" rx="1" fill="#b9b9b9"/>
+          <path d="M51 248 L58.5 248 L57 258 L52.5 258 Z" fill="#E8C87A"/>
+          <path d="M52.5 258 L57 258 L56 262 L53.5 262 Z" fill="#3E6F66"/>
+        </g>
+
+        <!-- sewing table -->
+        <rect x="178" y="205" width="90" height="7" rx="2" fill="#5A3A26"/>
+        <rect x="184" y="212" width="6" height="34" fill="#4A2F1E"/>
+        <rect x="256" y="212" width="6" height="34" fill="#4A2F1E"/>
+        <!-- ITEM: sewing machine -->
+        <g id="item-dikis">
+          <rect x="188" y="196" width="62" height="9" rx="2.5" fill="#2E4A63"/>
+          <rect x="236" y="167" width="11" height="30" rx="3" fill="#3F6C8C"/>
+          <rect x="198" y="165" width="49" height="10" rx="5" fill="#3F6C8C"/>
+          <rect x="202" y="174" width="5" height="14" fill="#3F6C8C"/>
+          <rect x="203.2" y="188" width="2.5" height="6" fill="#9db6c4"/>
+          <circle cx="243" cy="173" r="6" fill="#2E4A63"/><circle cx="243" cy="173" r="2.6" fill="#9db6c4"/>
+          <rect x="216" y="158" width="5" height="8" fill="#8E3B4A"/>
+        </g>
+        <!-- mug on sewing table -->
+        <rect x="256" y="196" width="9" height="9" rx="1.5" fill="#C96F3F"/>
+        <path d="M265 198 q5 2 0 5" stroke="#C96F3F" stroke-width="2" fill="none"/>
+
+        <!-- ITEM: nargile (partly behind sofa arm) -->
+        <g id="item-nargile">
+          <rect x="266" y="182" width="4" height="26" fill="#C9A227"/>
+          <ellipse cx="268" cy="181" rx="7" ry="3" fill="#8A6420"/>
+          <rect x="265" y="172" width="6" height="7" rx="2" fill="#7A3B3B"/>
+          <ellipse cx="268" cy="218" rx="11" ry="14" fill="#7A4B8E" opacity="0.9"/>
+          <ellipse cx="264" cy="212" rx="3" ry="5" fill="#A97BC0" opacity="0.8"/>
+          <path d="M260 208 C 240 214 244 236 262 238" stroke="#8E3B4A" stroke-width="3.5" fill="none"/>
+          <rect x="258" y="234" width="9" height="4.5" rx="2" fill="#C9A227" transform="rotate(15 262 236)"/>
+        </g>
+
+        <!-- sofa -->
+        <rect x="277" y="148" width="118" height="46" rx="9" fill="#7C3F3A"/>
+        <rect x="277" y="185" width="118" height="46" rx="9" fill="#8E4A44"/>
+        <rect x="284" y="188" width="50" height="24" rx="6" fill="#9C554E"/>
+        <rect x="338" y="188" width="50" height="24" rx="6" fill="#9C554E"/>
+        <rect x="272" y="168" width="16" height="60" rx="7" fill="#7C3F3A"/>
+        <rect x="384" y="168" width="16" height="60" rx="7" fill="#7C3F3A"/>
+        <!-- sock on sofa back -->
+        <path d="M362 146 q0 -7 5 -7 q5 0 5 6 l0 5 q0 4 -4 4 q-6 0 -6 -8 Z" fill="#EDEAE2" transform="rotate(14 366 145)"/>
+        <!-- ITEM: phone on cushion -->
+        <g id="item-telefon" transform="rotate(-14 322 196)">
+          <rect x="316" y="188" width="12" height="19" rx="2.5" fill="#1e1e22"/>
+          <rect x="317.5" y="190" width="9" height="14" rx="1" fill="#9FC4D8"/>
+          <circle cx="322" cy="205.4" r="0.9" fill="#666"/>
+        </g>
+
+        <!-- mess: papers + magazine -->
+        <rect x="170" y="258" width="24" height="15" rx="1" fill="#EFE7D2" transform="rotate(-12 182 265)"/>
+        <rect x="192" y="264" width="24" height="15" rx="1" fill="#E3D8BE" transform="rotate(9 204 271)"/>
+        <rect x="222" y="262" width="27" height="17" rx="1" fill="#C4B7D4" transform="rotate(-6 235 270)"/>
+        <rect x="226" y="265" width="12" height="4" fill="#8E3B4A" transform="rotate(-6 235 270)"/>
+
+        <!-- pulse hint ring (hidden) -->
+        <circle id="pulsering" r="20" cx="-50" cy="-50" class="pulse" style="display:none"/>
+
+        <!-- hit areas (drawn last, on top) -->
+        <circle class="hit" data-item="mandalina" cx="131" cy="150" r="15"/>
+        <circle class="hit" data-item="firca" cx="66" cy="240" r="16"/>
+        <circle class="hit" data-item="dikis" cx="220" cy="182" r="26"/>
+        <circle class="hit" data-item="nargile" cx="262" cy="212" r="18"/>
+        <circle class="hit" data-item="telefon" cx="322" cy="196" r="15"/>
+      </svg>
+      <div id="spotlist"></div>
+      <div class="toolrow"><button class="btn ghost" id="btn-spothint">💡 İpucu</button></div>
+    </div>
+  </section>
+
+  <!-- ================= STAGE 4: QUIZ ================= -->
+  <section class="screen" id="screen-quiz">
+    <p class="eyebrow">Bulmaca 4 / 4</p>
+    <h2>Hafıza Kasası</h2>
+    <p class="lead" style="margin-bottom:8px">Son rakam en değerlisi: bizim hikâyemizde saklı. 💛</p>
+    <div class="stagecard">
+      <div class="qprogress" id="qprog"></div>
+      <h2 id="qtext" style="font-size:19px;margin-top:8px"></h2>
+      <div id="qopts"></div>
+      <div id="quizmsg"></div>
+    </div>
+  </section>
+
+  <!-- ================= SAFE ================= -->
+  <section class="screen" id="screen-safe">
+    <p class="eyebrow">Son Adım</p>
+    <h2>Kasayı Aç</h2>
+    <p class="lead" style="margin-bottom:4px">Dört rakamın hepsi sende. Kazandığın sırayla gir…<br>
+    <span style="color:var(--brass)">Bu sayı sana çok tanıdık gelecek 😉</span></p>
+    <div id="minireminder"></div>
+    <div class="stagecard" id="safecard">
+      <div id="codeslots"></div>
+      <div id="keypad"></div>
+      <div id="safemsg"></div>
+    </div>
+  </section>
+
+  <!-- ================= FINALE ================= -->
+  <section class="screen" id="screen-finale">
+    <div class="fin-head">
+      <span class="cake">🎂</span>
+      <h1>İyi ki doğdun, Bediş!</h1>
+      <span class="age">🍊 42 yaşın kutlu olsun 🍊</span>
+    </div>
+    <div class="letter">
+      <p>Sevgili Bedişim,</p>
+      <p>Bugün 42 oldun. Şu senin birleştirme oyunları gibi düşündüm de: hangi taşı hangisiyle birleştirirsem birleştireyim,
+      en sonunda hep aynı şey çıkıyor — <b>sen</b>.</p>
+      <p>Yıllar önce Bornova'da ben otobüs beklerken yanımda bir mandalin soyup bana uzatmıştın.
+      O an anlamıştım: bir mandalinini paylaşan bu kadın, hayatı da paylaşır. Sonra o küçük, çirkin,
+      cızır cızır televizyonda <i>Con Air</i> izlerken elini tuttum — ve bir daha hiç bırakmak istemedim.</p>
+      <p>26 Aralık 2006'da başladı hikâyemiz; 1 Temmuz 2011'de "evet" dedik. Ertesi yıl fıstık yeşili
+      Fiesta'mızla Kaş'a inmiştik — o denizin rengi, o kokusu hâlâ aklımda. İlk güzel tatilimizdi;
+      iyi ki seninleydi.</p>
+      <p>2014'te Barış geldi: ikimizin en çirkin özelliklerinden derlenmiş bir buket — ama nasıl sevimli,
+      nasıl akıllı, nasıl terbiyeli bir buket! Hayatta yaptığımız en güzel birleştirme o oldu.</p>
+      <p>Yıllardır evimiz senin boya kutularınla, fırçalarınla, dikiş iplerinle, bar bankomuzun rafındaki
+      şişelerle ve o güzel dağınıklığınla dolu. Balkon da senin çiçek bahçen — çoğu elinde pek uzun yaşamıyor
+      gerçi, ama yaprak bitlerine karşı verdiğin o yılmaz savaşı hep hayranlıkla izliyorum. Pes etmeyen
+      bir kadınsın sen.</p>
+      <p>Ameliyathanede herkesi uyutuyorsun ama beni her gün yeniden uyandırıyorsun. Nice sağlıklı, mutlu, boyalı,
+      çiçekli, mandalinli yaşlara — Polo'yla uzun yollara, akşamları bar bankomuzda bir kadeh şaraba,
+      nargile dumanında uzun sohbetlere devam…</p>
+      <p class="sig">Seni çok seviyorum. ❤️<br>— Onur</p>
+    </div>
+    <p class="foot">Bu oyun senin için, bir gecede, sevgiyle yazıldı. 🔐🍊</p>
+  </section>
+</div>
+
+<!-- digit reveal overlay -->
+<div id="digitoverlay">
+  <h2 id="dg-title"></h2>
+  <div class="bigplate" id="dg-digit"></div>
+  <p id="dg-note"></p>
+  <button class="btn" id="btn-dgnext">Devam →</button>
+</div>
+
+<canvas id="confetticv"></canvas>
+
+<script>
+(function(){
+'use strict';
+/* ================= state & flow ================= */
+var CODE = [0,7,0,7];
+var STAGE_SCREENS = ['screen-sudoku','screen-g2048','screen-spot','screen-quiz'];
+var DIGIT_NOTES = [
+  'İlk rakam cebinde! Kasa hafifçe tıkırdadı… 🔉',
+  'İkinci rakam da tamam. Kasa ısınıyor… 🔥',
+  'Üçüncü rakam! Bir tık kaldı, dayan Dr. Bediş 🩺',
+  'Son rakam!! Şimdi kasanın başına… 🔐'
+];
+var state = { stage: 0, digits: [] }; // stage: 0..3 puzzle, 4 safe, 5 finale
+try {
+  var saved = JSON.parse(localStorage.getItem('bedisKasa') || 'null');
+  if (saved && typeof saved.stage === 'number') state = saved;
+} catch(e){}
+
+function save(){ try{ localStorage.setItem('bedisKasa', JSON.stringify(state)); }catch(e){} }
+function $(id){ return document.getElementById(id); }
+
+function showScreen(id){
+  var scr = document.querySelectorAll('.screen');
+  for (var i=0;i<scr.length;i++) scr[i].classList.remove('active');
+  $(id).classList.add('active');
+  $('topbar').style.display = (id==='screen-intro'||id==='screen-finale') ? 'none' : 'flex';
+  renderPlates();
+  window.scrollTo(0,0);
+}
+
+function renderPlates(){
+  var el = $('plates'); el.innerHTML='';
+  for (var i=0;i<4;i++){
+    var d = document.createElement('div');
+    d.className = 'plate' + (i < state.digits.length ? ' filled' : '');
+    d.textContent = i < state.digits.length ? state.digits[i] : '·';
+    el.appendChild(d);
+  }
+}
+
+function goToStage(){
+  if (state.stage < 4){
+    showScreen(STAGE_SCREENS[state.stage]);
+    if (state.stage===0) sudInit();
+    if (state.stage===1) gInit();
+    if (state.stage===2) spotInit();
+    if (state.stage===3) quizInit();
+  } else if (state.stage === 4){
+    safeInit(); showScreen('screen-safe');
+  } else {
+    finale();
+  }
+}
+
+function stageComplete(){
+  var digit = CODE[state.stage];
+  var idx = state.stage;
+  state.digits.push(digit);
+  state.stage++;
+  save();
+  $('dg-title').textContent = (idx+1) + '. rakamı kazandın!';
+  $('dg-digit').textContent = digit;
+  $('dg-note').textContent = DIGIT_NOTES[idx];
+  $('digitoverlay').classList.add('show');
+  renderPlates();
+}
+window.__stageComplete = stageComplete; // debug hook
+
+$('btn-dgnext').addEventListener('click', function(){
+  $('digitoverlay').classList.remove('show');
+  goToStage();
+});
+$('btn-start').addEventListener('click', function(){
+  state = { stage:0, digits:[] }; save(); goToStage();
+});
+if (state.stage > 0){
+  $('btn-resume').style.display = 'inline-block';
+  $('btn-resume').addEventListener('click', goToStage);
+}
+
+/* ================= stage 1: sudoku ================= */
+var LETTERS = ['B','E','D','İ','Ş'];
+var SUD_SOL = [
+  ['B','E','Ş','İ','D'],
+  ['Ş','D','İ','E','B'],
+  ['D','İ','B','Ş','E'],
+  ['E','Ş','D','B','İ'],
+  ['İ','B','E','D','Ş']
+];
+var SUD_GIVEN = [
+  [0,0,1,0,1],
+  [1,0,0,1,0],
+  [0,1,0,0,1],
+  [1,0,1,0,0],
+  [0,1,0,1,0]
+];
+var sud = [], sudSel = null, sudHints = 3, sudDone = false;
+
+function sudInit(){
+  sud = []; sudSel = null; sudHints = 3; sudDone = false;
+  for (var r=0;r<5;r++){ sud.push([]); for (var c=0;c<5;c++) sud[r].push(SUD_GIVEN[r][c] ? SUD_SOL[r][c] : ''); }
+  $('hintleft').textContent = sudHints;
+  var pal = $('sudpal'); pal.innerHTML='';
+  LETTERS.concat(['⌫']).forEach(function(L){
+    var b = document.createElement('button');
+    b.className='pal'; b.textContent = L;
+    b.addEventListener('click', function(){ sudPlace(L==='⌫' ? '' : L); });
+    pal.appendChild(b);
+  });
+  sudRender();
+}
+function sudConflicts(){
+  var bad = {};
+  for (var r=0;r<5;r++){
+    var seen = {};
+    for (var c=0;c<5;c++){ var v=sud[r][c]; if(!v)continue;
+      if (seen[v]!==undefined){ bad[r+','+c]=1; bad[r+','+seen[v]]=1; } else seen[v]=c; }
+  }
+  for (var c2=0;c2<5;c2++){
+    var seen2 = {};
+    for (var r2=0;r2<5;r2++){ var v2=sud[r2][c2]; if(!v2)continue;
+      if (seen2[v2]!==undefined){ bad[r2+','+c2]=1; bad[seen2[v2]+','+c2]=1; } else seen2[v2]=r2; }
+  }
+  return bad;
+}
+function sudRender(){
+  var grid = $('sudgrid'); grid.innerHTML='';
+  var bad = sudConflicts();
+  var full = true;
+  for (var r=0;r<5;r++) for (var c=0;c<5;c++){
+    (function(r,c){
+      var cell = document.createElement('button');
+      cell.className = 'scell';
+      if (SUD_GIVEN[r][c]) cell.className += ' given';
+      if (sudSel && sudSel[0]===r && sudSel[1]===c) cell.className += ' sel';
+      if (bad[r+','+c]) cell.className += ' bad';
+      cell.textContent = sud[r][c];
+      if (!sud[r][c]) full = false;
+      if (!SUD_GIVEN[r][c]) cell.addEventListener('click', function(){ sudSel=[r,c]; sudRender(); });
+      grid.appendChild(cell);
+    })(r,c);
+  }
+  if (full && Object.keys(bad).length===0 && !sudDone){
+    sudDone = true;
+    setTimeout(stageComplete, 350);
+  }
+}
+function sudPlace(L){
+  if (!sudSel) return;
+  sud[sudSel[0]][sudSel[1]] = L;
+  sudRender();
+}
+$('btn-sudhint').addEventListener('click', function(){
+  if (sudHints<=0) return;
+  var target = null;
+  if (sudSel && !SUD_GIVEN[sudSel[0]][sudSel[1]] && sud[sudSel[0]][sudSel[1]]!==SUD_SOL[sudSel[0]][sudSel[1]])
+    target = sudSel;
+  if (!target){
+    outer:
+    for (var r=0;r<5;r++) for (var c=0;c<5;c++)
+      if (!SUD_GIVEN[r][c] && sud[r][c]!==SUD_SOL[r][c]) { target=[r,c]; break outer; }
+  }
+  if (!target) return;
+  sudHints--; $('hintleft').textContent = sudHints;
+  sud[target[0]][target[1]] = SUD_SOL[target[0]][target[1]];
+  sudSel = target;
+  sudRender();
+});
+$('btn-sudclear').addEventListener('click', function(){
+  for (var r=0;r<5;r++) for (var c=0;c<5;c++) if (!SUD_GIVEN[r][c]) sud[r][c]='';
+  sudRender();
+});
+
+/* ================= stage 2: 2048 ================= */
+var LV = ['','B','E','D','İ','Ş','🎂'];
+var WIN_LV = 6;
+var g = [], gWon = false, gNew = {}, gMerged = {};
+
+function gInit(){
+  g = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+  gWon = false; gNew = {}; gMerged = {};
+  gSpawn(); gSpawn();
+  gRender();
+}
+function gEmpty(){
+  var out = [];
+  for (var r=0;r<4;r++) for (var c=0;c<4;c++) if (!g[r][c]) out.push([r,c]);
+  return out;
+}
+function gSpawn(){
+  var e = gEmpty(); if (!e.length) return;
+  var p = e[Math.floor(Math.random()*e.length)];
+  g[p[0]][p[1]] = Math.random() < 0.9 ? 1 : 2;
+  gNew[p[0]+','+p[1]] = 1;
+}
+function gRender(){
+  var el = $('g2048'); el.innerHTML='';
+  for (var r=0;r<4;r++) for (var c=0;c<4;c++){
+    var d = document.createElement('div');
+    var v = g[r][c];
+    d.className = 'gcell' + (v ? ' l'+v : '');
+    if (gNew[r+','+c] || gMerged[r+','+c]) d.className += ' pop';
+    d.textContent = v ? LV[v] : '';
+    el.appendChild(d);
+  }
+  gNew = {}; gMerged = {};
+}
+function gStuck(){
+  if (gEmpty().length) return false;
+  for (var r=0;r<4;r++) for (var c=0;c<4;c++){
+    if (c<3 && g[r][c]===g[r][c+1]) return false;
+    if (r<3 && g[r][c]===g[r+1][c]) return false;
+  }
+  return true;
+}
+function gMove(dir){
+  if (gWon) return;
+  var moved = false;
+  for (var i=0;i<4;i++){
+    var cells = [];
+    for (var j=0;j<4;j++){
+      var r,c;
+      if (dir==='left'){ r=i; c=j; }
+      else if (dir==='right'){ r=i; c=3-j; }
+      else if (dir==='up'){ r=j; c=i; }
+      else { r=3-j; c=i; }
+      cells.push([r,c]);
+    }
+    var vals = [];
+    for (var k=0;k<4;k++){ var v=g[cells[k][0]][cells[k][1]]; if (v) vals.push(v); }
+    var out = [], mergedAt = [];
+    for (var m=0;m<vals.length;m++){
+      if (m+1<vals.length && vals[m]===vals[m+1]){
+        out.push(vals[m]+1); mergedAt.push(out.length-1);
+        if (vals[m]+1>=WIN_LV) gWon = true;
+        m++;
+      } else out.push(vals[m]);
+    }
+    while (out.length<4) out.push(0);
+    for (var n=0;n<4;n++){
+      var cell = cells[n];
+      if (g[cell[0]][cell[1]] !== out[n]) moved = true;
+      g[cell[0]][cell[1]] = out[n];
+    }
+    for (var q=0;q<mergedAt.length;q++){
+      var mc = cells[mergedAt[q]];
+      gMerged[mc[0]+','+mc[1]] = 1;
+    }
+  }
+  if (moved){
+    if (!gWon) gSpawn();
+    gRender();
+    if (gWon){ setTimeout(stageComplete, 500); }
+    else if (gStuck()){
+      var note = $('gchain');
+      note.innerHTML = '<span style="color:var(--mandarin)">Sıkıştın! 😅 Pes yok — baştan geliyor…</span>';
+      setTimeout(function(){
+        gInit();
+        note.innerHTML = '<b>B</b>→<b>E</b>→<b>D</b>→<b>İ</b>→<b>Ş</b>→<span style="font-size:24px">🎂</span>';
+      }, 1600);
+    }
+  }
+}
+window.__gMove = gMove; // debug hook
+window.__gSet = function(b){ g = b; gRender(); }; // debug hook
+$('btn-greset').addEventListener('click', gInit);
+document.addEventListener('keydown', function(e){
+  if (!$('screen-g2048').classList.contains('active')) return;
+  var map = {ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'};
+  if (map[e.key]){ e.preventDefault(); gMove(map[e.key]); }
+});
+(function(){
+  var sx=0, sy=0, wrap = $('g2048wrap');
+  wrap.addEventListener('touchstart', function(e){
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+  }, {passive:true});
+  wrap.addEventListener('touchend', function(e){
+    var dx = e.changedTouches[0].clientX - sx;
+    var dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) < 24 && Math.abs(dy) < 24) return;
+    if (Math.abs(dx) > Math.abs(dy)) gMove(dx>0?'right':'left');
+    else gMove(dy>0?'down':'up');
+  }, {passive:true});
+})();
+
+/* ================= stage 3: spot ================= */
+var SPOT_ITEMS = [
+  { id:'mandalina', label:'🍊 Mandalin' },
+  { id:'firca',     label:'🖌️ Boya fırçası' },
+  { id:'dikis',     label:'🧵 Dikiş makinesi' },
+  { id:'nargile',   label:'💨 Nargile' },
+  { id:'telefon',   label:'📱 Telefon' }
+];
+var spotFound = {};
+
+function spotInit(){
+  spotFound = {};
+  spotRenderList();
+  var hits = document.querySelectorAll('#spotsvg .hit');
+  for (var i=0;i<hits.length;i++){
+    hits[i].addEventListener('click', spotTap);
+  }
+}
+function spotTap(e){
+  var id = e.currentTarget.getAttribute('data-item');
+  if (spotFound[id]) return;
+  spotFound[id] = true;
+  $('item-'+id).classList.add('founditem');
+  spotRenderList();
+  var n = Object.keys(spotFound).length;
+  if (n === SPOT_ITEMS.length) setTimeout(stageComplete, 500);
+}
+function spotRenderList(){
+  var el = $('spotlist'); el.innerHTML='';
+  SPOT_ITEMS.forEach(function(it){
+    var chip = document.createElement('span');
+    chip.className = 'spotchip' + (spotFound[it.id] ? ' done' : '');
+    chip.textContent = (spotFound[it.id] ? '✔ ' : '') + it.label;
+    el.appendChild(chip);
+  });
+}
+$('btn-spothint').addEventListener('click', function(){
+  var next = null;
+  for (var i=0;i<SPOT_ITEMS.length;i++) if (!spotFound[SPOT_ITEMS[i].id]) { next = SPOT_ITEMS[i].id; break; }
+  if (!next) return;
+  var hit = document.querySelector('#spotsvg .hit[data-item="'+next+'"]');
+  var ring = $('pulsering');
+  ring.setAttribute('cx', hit.getAttribute('cx'));
+  ring.setAttribute('cy', hit.getAttribute('cy'));
+  ring.style.display = 'block';
+  ring.style.animation = 'none';
+  void ring.getBoundingClientRect();
+  ring.style.animation = '';
+  setTimeout(function(){ ring.style.display='none'; }, 3100);
+});
+window.__spotAll = function(){ SPOT_ITEMS.forEach(function(it){ spotFound[it.id]=true; }); spotRenderList(); stageComplete(); };
+
+/* ================= stage 4: quiz ================= */
+var QUIZ = [
+  {
+    q: 'Elini ilk kez tuttuğumda, o küçük ve görüntüsü berbat televizyonda hangi film oynuyordu?',
+    opts: ['Speed', 'Con Air', 'Matrix', 'Titanic'],
+    a: 1,
+    quips: { 0:'Hızlı ama o değil 🚌', 2:'Kırmızı hap, mavi hap… ama cevap değil 😄', 3:'O gemi başkasının 🚢' }
+  },
+  {
+    q: 'Bornova merkezde ben otobüs beklerken, bana ne soyup ikram etmiştin?',
+    opts: ['Portakal', 'Fıstık', 'Muz', 'Mandalin'],
+    a: 3,
+    quips: { 0:'Yaklaştın ama daha küçüğü ve tatlısı 🍊', 1:'Fıstık sensin, o değil 😏', 2:'Muz mu? Hayal gücün geniş 🍌' }
+  },
+  {
+    q: '2012 — fıstık yeşili Fiesta\'mızla çıktığımız, denizin rengini hâlâ unutamadığımız ilk güzel tatilimiz neredeydi?',
+    opts: ['Bodrum', 'Marmaris', 'Kaş', 'Çeşme'],
+    a: 2,
+    quips: { 0:'Orada da denize girdik ama o değil 😄', 1:'Yaklaştın, biraz daha doğuya 🧭', 3:'İzmir\'den çıkamadın 😄' }
+  },
+  {
+    q: 'Peki bu maceranın resmi başlangıcı — çıkmaya başladığımız tarih hangisi?',
+    opts: ['14.02.2007', '26.12.2006', '01.07.2011', '26.11.2006'],
+    a: 1,
+    quips: { 0:'Sevgililer günü klişesine düşmedik biz 😌', 2:'O tarih de bizim ama o gün evlendik! 💍', 3:'Bir ay erken heyecanlanma 😄' }
+  }
+];
+var qIdx = 0;
+
+function quizInit(){ qIdx = 0; quizRender(); }
+function quizRender(){
+  var Q = QUIZ[qIdx];
+  $('qprog').textContent = 'Soru ' + (qIdx+1) + ' / ' + QUIZ.length;
+  $('qtext').textContent = Q.q;
+  $('quizmsg').textContent = '';
+  var box = $('qopts'); box.innerHTML='';
+  Q.opts.forEach(function(opt, i){
+    var b = document.createElement('button');
+    b.className = 'qopt'; b.textContent = opt;
+    b.addEventListener('click', function(){
+      if (i === Q.a){
+        b.style.borderColor = '#7FA05F'; b.style.background = '#33493f';
+        $('quizmsg').textContent = 'Doğru! ✨';
+        setTimeout(function(){
+          qIdx++;
+          if (qIdx >= QUIZ.length) stageComplete();
+          else quizRender();
+        }, 700);
+      } else {
+        b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+        $('quizmsg').textContent = (Q.quips && Q.quips[i]) || 'Hmm… bir daha düşün 😉';
+      }
+    });
+    box.appendChild(b);
+  });
+}
+
+/* ================= safe ================= */
+var entered = [];
+function safeInit(){
+  entered = [];
+  var mini = $('minireminder'); mini.innerHTML='';
+  state.digits.forEach(function(d){
+    var p = document.createElement('div');
+    p.className='plate filled'; p.textContent=d;
+    mini.appendChild(p);
+  });
+  var kp = $('keypad'); kp.innerHTML='';
+  ['1','2','3','4','5','6','7','8','9','','0','⌫'].forEach(function(k){
+    var b = document.createElement('button');
+    b.className='key'; b.textContent = k;
+    if (k==='') { b.style.visibility='hidden'; }
+    else b.addEventListener('click', function(){ keyPress(k); });
+    kp.appendChild(b);
+  });
+  safeRender();
+  $('safemsg').textContent = '';
+}
+function safeRender(){
+  var el = $('codeslots'); el.innerHTML='';
+  for (var i=0;i<4;i++){
+    var s = document.createElement('div');
+    s.className = 'cslot';
+    s.textContent = i < entered.length ? entered[i] : '';
+    el.appendChild(s);
+  }
+}
+function keyPress(k){
+  if (k === '⌫'){ entered.pop(); safeRender(); return; }
+  if (entered.length >= 4) return;
+  entered.push(k); safeRender();
+  if (entered.length === 4){
+    if (entered.join('') === CODE.join('')){
+      $('safemsg').textContent = 'Tık… tık… KLİK! 🔓';
+      state.stage = 5; save();
+      setTimeout(finale, 900);
+    } else {
+      var card = $('safecard');
+      card.classList.remove('shakeit'); void card.offsetWidth; card.classList.add('shakeit');
+      $('safemsg').textContent = 'Olmadı… Rakamları kazandığın sırayla dene. (Tanıdık bir tarih 😉)';
+      setTimeout(function(){ entered=[]; safeRender(); }, 600);
+    }
+  }
+}
+
+/* ================= finale + confetti ================= */
+function finale(){
+  showScreen('screen-finale');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return;
+  var cv = $('confetticv');
+  cv.style.display = 'block';
+  var ctx = cv.getContext('2d');
+  function fit(){ cv.width = window.innerWidth; cv.height = window.innerHeight; }
+  fit(); window.addEventListener('resize', fit);
+  var COLORS = ['#D9A441','#E8823C','#8E3B4A','#3E6F66','#F3E9D7','#7A4B8E'];
+  var parts = [];
+  for (var i=0;i<130;i++){
+    parts.push({
+      x: Math.random()*cv.width,
+      y: -Math.random()*cv.height,
+      w: 5+Math.random()*6,
+      h: 8+Math.random()*8,
+      c: COLORS[Math.floor(Math.random()*COLORS.length)],
+      vy: 1.4+Math.random()*2.4,
+      vx: -0.8+Math.random()*1.6,
+      rot: Math.random()*Math.PI,
+      vr: -0.08+Math.random()*0.16
+    });
+  }
+  var t0 = null;
+  function tick(ts){
+    if (t0===null) t0 = ts;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    for (var i=0;i<parts.length;i++){
+      var p = parts[i];
+      p.y += p.vy; p.x += p.vx + Math.sin((p.y+p.w)*0.02); p.rot += p.vr;
+      if (p.y > cv.height + 20){ p.y = -20; p.x = Math.random()*cv.width; }
+      ctx.save();
+      ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.c;
+      ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      ctx.restore();
+    }
+    if (ts - t0 < 30000) requestAnimationFrame(tick);
+    else cv.style.display = 'none';
+  }
+  requestAnimationFrame(tick);
+}
+window.__finale = finale; // debug hook
+
+/* boot */
+renderPlates();
+})();
+</script>
+
+</body>
+</html>
